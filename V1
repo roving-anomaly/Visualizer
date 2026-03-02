@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Primitive Relations</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Inconsolata:wght@300;400&display=swap');
+  :root {
+    --bg: #0e0e0c; --panel: #0a0a09; --border: #1e1e1a;
+    --text: #a8a49a; --dim: #3a3832; --hi: #c8c0a8;
+    --on: #d4c89a;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background:var(--bg); color:var(--text);
+    font-family:'Inconsolata',monospace;
+    display:flex; height:100vh; overflow:hidden;
+  }
+
+#panel {
+width:200px; min-width:200px; background:var(–panel);
+border-right:1px solid var(–border);
+display:flex; flex-direction:column;
+padding:20px 14px; gap:14px; overflow-y:auto;
+}
+
+.title {
+font-family:‘IM Fell English’,serif;
+font-size:17px; color:var(–hi); line-height:1.3;
+letter-spacing:0.02em;
+}
+.title span {
+display:block; font-size:10px; font-family:‘Inconsolata’,monospace;
+letter-spacing:0.18em; text-transform:uppercase;
+color:var(–dim); margin-bottom:4px; font-style:normal;
+}
+
+.divider { height:1px; background:var(–border); }
+
+.label {
+font-size:9px; letter-spacing:0.2em; text-transform:uppercase;
+color:var(–dim); margin-bottom:6px;
+}
+
+/* Primitive toggles */
+.prim-grid {
+display:grid; grid-template-columns:1fr 1fr; gap:4px;
+}
+.prim-btn {
+background:none; border:1px solid var(–border); color:var(–dim);
+font-family:‘Inconsolata’,monospace; font-size:10px;
+letter-spacing:0.08em; padding:6px 4px; cursor:pointer;
+transition:all 0.18s; text-align:center; border-radius:1px;
+line-height:1.3;
+}
+.prim-btn.on { border-color:#2e2e28; color:var(–on); }
+.prim-btn.on::before {
+content:’·’; color:var(–on); margin-right:3px;
+}
+
+/* Transformation toggles */
+.xform-list { display:flex; flex-direction:column; gap:3px; }
+.xform-btn {
+background:none; border:1px solid var(–border); color:var(–dim);
+font-family:‘Inconsolata’,monospace; font-size:10px;
+letter-spacing:0.07em; padding:5px 8px; cursor:pointer;
+transition:all 0.18s; text-align:left; border-radius:1px;
+}
+.xform-btn.on { border-color:#2e2e28; color:var(–on); }
+
+/* Relation toggles */
+.rel-list { display:flex; flex-direction:column; gap:3px; }
+.rel-btn {
+background:none; border:1px solid var(–border); color:var(–dim);
+font-family:‘Inconsolata’,monospace; font-size:10px;
+letter-spacing:0.07em; padding:5px 8px; cursor:pointer;
+transition:all 0.18s; text-align:left; border-radius:1px;
+}
+.rel-btn.on { border-color:#35302a; color:#b09870; }
+
+/* Stats */
+.stats { font-size:10px; color:var(–dim); line-height:2; letter-spacing:0.05em; }
+.stats b { color:var(–text); font-weight:400; }
+
+/* Speed */
+.speed-wrap { display:flex; flex-direction:column; gap:6px; }
+input[type=range] { width:100%; accent-color:#6a6050; }
+
+/* Actions */
+.actions { margin-top:auto; display:flex; flex-direction:column; gap:5px; }
+.act-btn {
+background:none; border:1px solid var(–border); color:var(–text);
+font-family:‘Inconsolata’,monospace; font-size:10px;
+letter-spacing:0.15em; text-transform:uppercase;
+padding:8px 10px; cursor:pointer; transition:all 0.18s; text-align:left;
+}
+.act-btn:hover { border-color:#4a4840; color:var(–hi); }
+.act-btn.on { border-color:#4a4840; color:var(–on); }
+
+#main {
+flex:1; display:flex; align-items:center;
+justify-content:center; padding:20px; overflow:hidden;
+position:relative;
+}
+canvas {
+display:block;
+box-shadow: 0 0 0 1px #1a1a16, 0 8px 60px rgba(0,0,0,0.9);
+}
+</style>
+
+</head>
+<body>
+
+<div id="panel">
+  <div class="title"><span>System</span>Primitive<br>Relations</div>
+  <div class="divider"></div>
+
+  <!-- Primitives -->
+
+  <div>
+    <div class="label">Primitives</div>
+    <div class="prim-grid">
+      <button class="prim-btn on" data-p="sphere">Sphere</button>
+      <button class="prim-btn on" data-p="cube">Cube</button>
+      <button class="prim-btn on" data-p="tetra">Tetra</button>
+      <button class="prim-btn on" data-p="torus">Torus</button>
+      <button class="prim-btn on" data-p="cylinder">Cylinder</button>
+      <button class="prim-btn on" data-p="cone">Cone</button>
+      <button class="prim-btn on" data-p="octa">Octa</button>
+      <button class="prim-btn on" data-p="saddle">Saddle</button>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Transformations -->
+
+  <div>
+    <div class="label">Transformations</div>
+    <div class="xform-list">
+      <button class="xform-btn on" data-x="shear">Shear</button>
+      <button class="xform-btn on" data-x="inflate">Inflate / deflate</button>
+      <button class="xform-btn on" data-x="truncate">Truncate</button>
+      <button class="xform-btn on" data-x="stellate">Stellate</button>
+      <button class="xform-btn on" data-x="subdivide">Subdivide</button>
+      <button class="xform-btn on" data-x="erode">Erode</button>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Relations -->
+
+  <div>
+    <div class="label">Relations</div>
+    <div class="rel-list">
+      <button class="rel-btn on" data-r="attract">Attract</button>
+      <button class="rel-btn on" data-r="repel">Repel</button>
+      <button class="rel-btn on" data-r="nest">Nest</button>
+      <button class="rel-btn on" data-r="boolean">Boolean cut</button>
+      <button class="rel-btn on" data-r="morph">Morph</button>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="stats">
+    Layer <b id="s-layer">0</b><br>
+    Forms <b id="s-forms">0</b><br>
+    Phase <b id="s-phase">—</b>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="speed-wrap">
+    <div class="label">Pace</div>
+    <input type="range" id="speed" min="1" max="10" value="5">
+  </div>
+
+  <div class="actions">
+    <button class="act-btn on" id="btn-play">Pause</button>
+    <button class="act-btn" id="btn-reset">Reset</button>
+  </div>
+</div>
+
+<div id="main"><canvas id="c"></canvas></div>
+
+<script>
+// ── CANVAS SETUP ──────────────────────────────────────────────
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const W = 480, H = 680;
+canvas.width = W; canvas.height = H;
+
+// ── MATH UTILS ────────────────────────────────────────────────
+const r = (a,b) => a + Math.random()*(b-a);
+const ri = (a,b) => Math.floor(r(a,b+1));
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const lerp = (a,b,t) => a+(b-a)*t;
+const TAU = Math.PI*2;
+
+// ── STATE ─────────────────────────────────────────────────────
+const prims = {sphere:true,cube:true,tetra:true,torus:true,cylinder:true,cone:true,octa:true,saddle:true};
+const xforms = {shear:true,inflate:true,truncate:true,stellate:true,subdivide:true,erode:true};
+const rels = {attract:true,repel:true,nest:true,boolean:true,morph:true};
+let layerCount=0, formCount=0, running=true, animId=null;
+let speedVal=5, lastTime=0, phase='nascent';
+let activeEntities = []; // live form registry for relations
+
+// ── 3D PROJECTION ─────────────────────────────────────────────
+// Simple orthographic + slight perspective projection
+// rotate point around Y then X axis, then project
+function project3D(x3,y3,z3, rotX, rotY, scale, cx, cy) {
+  // Rotate Y
+  let x1 = x3*Math.cos(rotY) + z3*Math.sin(rotY);
+  let z1 = -x3*Math.sin(rotY) + z3*Math.cos(rotY);
+  let y1 = y3;
+  // Rotate X
+  let y2 = y1*Math.cos(rotX) - z1*Math.sin(rotX);
+  let z2 = y1*Math.sin(rotX) + z1*Math.cos(rotX);
+  let x2 = x1;
+  // Perspective
+  const fov = 3.2;
+  const pz = fov / (fov + z2 * 0.3);
+  return {
+    x: cx + x2 * scale * pz,
+    y: cy + y2 * scale * pz,
+    z: z2,
+    pz
+  };
+}
+
+// ── TRANSFORMATION CHAIN ──────────────────────────────────────
+function buildXformChain() {
+  const active = Object.keys(xforms).filter(k=>xforms[k]);
+  if(!active.length) return [];
+  const chain = [];
+  let chance = 0.85;
+  while(Math.random() < chance && chain.length < 4) {
+    chain.push(pick(active));
+    chance *= 0.45; // rapidly diminishing chain probability
+  }
+  return chain;
+}
+
+function applyXform(params, xform) {
+  switch(xform) {
+    case 'shear':
+      params.shearX = r(-0.6, 0.6);
+      params.shearY = r(-0.4, 0.4);
+      break;
+    case 'inflate':
+      params.inflate = r(0.4, 2.2);
+      break;
+    case 'truncate':
+      params.truncate = r(0.1, 0.55);
+      break;
+    case 'stellate':
+      params.stellate = r(0.15, 0.7);
+      break;
+    case 'subdivide':
+      params.subdivide = ri(1,3);
+      break;
+    case 'erode':
+      params.erode = r(0.1, 0.65);
+      break;
+  }
+  return params;
+}
+
+// ── RELATION CHECK ────────────────────────────────────────────
+function applyRelation(cx, cy, scale) {
+  const activeRels = Object.keys(rels).filter(k=>rels[k]);
+  if(!activeRels.length || !activeEntities.length) return {cx,cy,scale,relation:null};
+
+  const nearest = activeEntities.reduce((best,e)=>{
+    const d = Math.hypot(cx-e.cx,cy-e.cy);
+    return d<best.d?{e,d}:best;
+  },{e:null,d:Infinity});
+
+  if(!nearest.e || nearest.d > 180) return {cx,cy,scale,relation:null};
+
+  const rel = pick(activeRels);
+  const t = r(0.2,0.6);
+
+  switch(rel) {
+    case 'attract':
+      cx = lerp(cx, nearest.e.cx, t*0.4);
+      cy = lerp(cy, nearest.e.cy, t*0.4);
+      break;
+    case 'repel':
+      const dx=cx-nearest.e.cx, dy=cy-nearest.e.cy;
+      const dist=Math.hypot(dx,dy)||1;
+      cx += (dx/dist)*nearest.e.scale*t*0.8;
+      cy += (dy/dist)*nearest.e.scale*t*0.8;
+      break;
+    case 'nest':
+      cx = lerp(cx, nearest.e.cx, 0.7);
+      cy = lerp(cy, nearest.e.cy, 0.7);
+      scale = nearest.e.scale * r(0.25, 0.65);
+      break;
+    case 'boolean':
+      // boolean cut — draw with destination-out composite later
+      break;
+    case 'morph':
+      // handled in draw — blend toward nearest form type
+      break;
+  }
+
+  return {cx:clamp(cx,20,W-20), cy:clamp(cy,20,H-20), scale, relation:rel, nearest:nearest.e};
+}
+
+// ── PRIMITIVE DRAWERS ─────────────────────────────────────────
+// Each takes (cx,cy,scale,rotX,rotY,alpha,params,relation,nearestEntity)
+
+function getBaseAlpha(phase) {
+  if(phase==='nascent') return r(0.04,0.14);
+  if(phase==='forming') return r(0.06,0.18);
+  if(phase==='dense')   return r(0.08,0.22);
+  return r(0.05,0.15);
+}
+
+// Tone is purely emergent — we draw in near-white or near-black
+// with low alpha; overlap creates all tone
+function getTone(params) {
+  // slight warm/cool bias based on transform chain
+  if(params.stellate) return `rgba(255,252,245,`;
+  if(params.erode)    return `rgba(20,18,15,`;
+  if(params.inflate && params.inflate>1.2) return `rgba(240,238,230,`;
+  if(params.shearX)   return `rgba(235,230,220,`;
+  return Math.random()<0.6 ? `rgba(245,243,238,` : `rgba(15,14,12,`;
+}
+
+function drawSphere(cx,cy,sc,rX,rY,alpha,params,rel,ne) {
+  const inflate = params.inflate||1;
+  const erode   = params.erode  ||0;
+  const shX = params.shearX||0, shY = params.shearY||0;
+  const radius = sc * inflate;
+  const tone = getTone(params);
+
+  // Main ellipse (projected sphere)
+  ctx.save();
+  ctx.translate(cx + shX*sc*0.5, cy + shY*sc*0.3);
+  ctx.transform(1, shY*0.15, shX*0.15, 1, 0, 0);
+
+  // Outer form
+  ctx.beginPath();
+  ctx.ellipse(0, 0, radius, radius*(0.7+Math.abs(Math.sin(rX))*0.3), rY, 0, TAU);
+  ctx.fillStyle = tone+alpha+')';
+  ctx.fill();
+
+  // Highlight arc
+  ctx.beginPath();
+  ctx.arc(-radius*0.2, -radius*0.25, radius*0.45, -Math.PI*0.9, -Math.PI*0.1);
+  ctx.strokeStyle = tone+(alpha*0.6)+')';
+  ctx.lineWidth = sc*0.06;
+  ctx.stroke();
+
+  // Erode: cut out chunks
+  if(erode>0.2) {
+    ctx.globalCompositeOperation = 'destination-out';
+    const n = Math.floor(erode*5)+1;
+    for(let i=0;i<n;i++){
+      ctx.beginPath();
+      ctx.arc(r(-radius*0.6,radius*0.6), r(-radius*0.6,radius*0.6),
+              radius*r(0.1,0.3*erode),0,TAU);
+      ctx.fillStyle = `rgba(0,0,0,${r(0.3,0.7)})`;
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  // Subdivide: latitudinal lines
+  if(params.subdivide) {
+    const n = params.subdivide*2+1;
+    ctx.strokeStyle = tone+(alpha*0.35)+')';
+    ctx.lineWidth = 0.5;
+    for(let i=1;i<n;i++) {
+      const t=i/n, yr=radius*(t*2-1), xr=Math.sqrt(Math.max(0,radius*radius-yr*yr));
+      ctx.beginPath();
+      ctx.ellipse(0, yr, xr*0.9, xr*0.25, 0, 0, TAU);
+      ctx.stroke();
+    }
+  }
+
+  // Boolean cut with nearest
+  if(rel==='boolean' && ne) {
+    ctx.globalCompositeOperation='destination-out';
+    ctx.beginPath();
+    ctx.arc(ne.cx-cx, ne.cy-cy, ne.scale*0.55, 0, TAU);
+    ctx.fillStyle=`rgba(0,0,0,0.85)`;
+    ctx.fill();
+    ctx.globalCompositeOperation='source-over';
+  }
+
+  ctx.restore();
+}
+
+function drawCube(cx,cy,sc,rX,rY,alpha,params,rel,ne) {
+  const inflate = params.inflate||1;
+  const trunc   = params.truncate||0;
+  const shX = params.shearX||0;
+  const shY = params.shearY||0;
+  const s = sc * inflate;
+  const tone = getTone(params);
+
+  // Project 8 cube vertices
+  const verts = [
+    [-1,-1,-1],[ 1,-1,-1],[ 1, 1,-1],[-1, 1,-1],
+    [-1,-1, 1],[ 1,-1, 1],[ 1, 1, 1],[-1, 1, 1]
+  ].map(([x,y,z]) => {
+    // Apply shear
+    const xs = x + shX*z*0.5;
+    const ys = y + shY*z*0.3;
+    return project3D(xs*s*0.5, ys*s*0.5, z*s*0.5, rX, rY, 1, cx, cy);
+  });
+
+  const faces = [
+    [0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]
+  ];
+
+  // Sort faces by avg Z
+  const sortedFaces = faces.map(f=>({
+    f, z: f.reduce((s,i)=>s+verts[i].z,0)/f.length
+  })).sort((a,b)=>a.z-b.z);
+
+  // Stellate: spike centers
+  if(params.stellate) {
+    sortedFaces.forEach(({f})=>{
+      const fc = {
+        x: f.reduce((s,i)=>s+verts[i].x,0)/f.length,
+        y: f.reduce((s,i)=>s+verts[i].y,0)/f.length
+      };
+      const spike = {
+        x: fc.x + (fc.x-cx)*params.stellate*0.6,
+        y: fc.y + (fc.y-cy)*params.stellate*0.6
+      };
+      f.forEach(i=>{
+        ctx.beginPath();
+        ctx.moveTo(verts[i].x,verts[i].y);
+        ctx.lineTo(spike.x,spike.y);
+        const ni = (f.indexOf(i)+1)%f.length;
+        ctx.lineTo(verts[f[ni]].x,verts[f[ni]].y);
+        ctx.closePath();
+        ctx.fillStyle=tone+(alpha*0.7)+')';
+        ctx.fill();
+      });
+    });
+  }
+
+  sortedFaces.forEach(({f,z})=>{
+    // Depth-based alpha tweak
+    const depthA = alpha*(0.6+0.4*((z+s)/(s*2)||0.5));
+    const pts = trunc>0 ? truncateFace(f.map(i=>verts[i]),trunc) : f.map(i=>verts[i]);
+
+    ctx.beginPath();
+    pts.forEach((p,i)=>{ if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y); });
+    ctx.closePath();
+    ctx.fillStyle=tone+depthA+')';
+    ctx.fill();
+    ctx.strokeStyle=tone+(depthA*0.5)+')';
+    ctx.lineWidth=0.6;
+    ctx.stroke();
+  });
+
+  if(rel==='boolean'&&ne){
+    ctx.save();
+    ctx.globalCompositeOperation='destination-out';
+    ctx.beginPath();
+    ctx.arc(ne.cx,ne.cy,ne.scale*0.5,0,TAU);
+    ctx.fillStyle='rgba(0,0,0,0.9)';
+    ctx.fill();
+    ctx.globalCompositeOperation='source-over';
+    ctx.restore();
+  }
+}
+
+function truncateFace(pts, t) {
+  const out=[];
+  for(let i=0;i<pts.length;i++){
+    const a=pts[i], b=pts[(i+1)%pts.length];
+    out.push({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t)});
+    out.push({x:lerp(b.x,a.x,t),y:lerp(b.y,a.y,t)});
+  }
+  return out;
+}
+
+function drawTetra(cx,cy,sc,rX,rY,alpha,params,rel,ne){
+  const s=sc*(params.inflate||1);
+  const tone=getTone(params);
+  const h=Math.sqrt(2/3)*s;
+  const verts3=[
+    [0,  h*0.75, 0],
+    [s*0.816,-h*0.25,0],
+    [-s*0.408,-h*0.25, s*0.707],
+    [-s*0.408,-h*0.25,-s*0.707]
+  ].map(([x,y,z])=>{
+    const xs=x+(params.shearX||0)*z*0.4;
+    return project3D(xs,y,z,rX,rY,1,cx,cy);
+  });
+  const faces=[[0,1,2],[0,1,3],[0,2,3],[1,2,3]];
+  const sorted=faces.map(f=>({f,z:f.reduce((s,i)=>s+verts3[i].z,0)/3})).sort((a,b)=>a.z-b.z);
+
+  sorted.forEach(({f})=>{
+    const pts=params.truncate>0?truncateFace(f.map(i=>verts3[i]),params.truncate):f.map(i=>verts3[i]);
+    ctx.beginPath();
+    pts.forEach((p,i)=>{if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);});
+    ctx.closePath();
+    ctx.fillStyle=tone+alpha+')'; ctx.fill();
+    ctx.strokeStyle=tone+(alpha*0.7)+')'; ctx.lineWidth=0.7; ctx.stroke();
+    if(params.stellate){
+      const fc={x:pts.reduce((s,p)=>s+p.x,0)/pts.length,y:pts.reduce((s,p)=>s+p.y,0)/pts.length};
+      const sp={x:fc.x+(fc.x-cx)*params.stellate*0.8,y:fc.y+(fc.y-cy)*params.stellate*0.8};
+      pts.forEach((p,i)=>{
+        const np=pts[(i+1)%pts.length];
+        ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(sp.x,sp.y); ctx.lineTo(np.x,np.y);
+        ctx.closePath(); ctx.fillStyle=tone+(alpha*0.5)+')'; ctx.fill();
+      });
+    }
+  });
+}
+
+function drawTorus(cx,cy,sc,rX,rY,alpha,params,rel,ne){
+  const R=sc*(params.inflate||1)*0.55;  // major radius
+  const rt=R*(0.28+(params.erode||0)*0.2); // tube radius
+  const tone=getTone(params);
+  const segs=Math.max(8,16-Math.floor((params.erode||0)*8));
+  const tube=Math.max(4,8-Math.floor((params.erode||0)*4));
+
+  for(let i=0;i<segs;i++){
+    const th0=(i/segs)*TAU, th1=((i+1)/segs)*TAU;
+    const points=[];
+    for(let j=0;j<=tube;j++){
+      const ph=(j/tube)*TAU;
+      const x=(R+rt*Math.cos(ph))*Math.cos(th0);
+      const y=rt*Math.sin(ph);
+      const z=(R+rt*Math.cos(ph))*Math.sin(th0);
+      points.push(project3D(x+(params.shearX||0)*z*0.2,y,z,rX,rY,1,cx,cy));
+    }
+    for(let j=0;j<tube;j++){
+      const p00=points[j], p01=points[j+1];
+      const x2=(R+rt*Math.cos((j/tube)*TAU))*Math.cos(th1);
+      const y2=rt*Math.sin((j/tube)*TAU);
+      const z2=(R+rt*Math.cos((j/tube)*TAU))*Math.sin(th1);
+      const p10=project3D(x2,y2,z2,rX,rY,1,cx,cy);
+      const x3=(R+rt*Math.cos(((j+1)/tube)*TAU))*Math.cos(th1);
+      const y3=rt*Math.sin(((j+1)/tube)*TAU);
+      const z3=(R+rt*Math.cos(((j+1)/tube)*TAU))*Math.sin(th1);
+      const p11=project3D(x3,y3,z3,rX,rY,1,cx,cy);
+      const avgZ=(p00.z+p01.z+p10.z+p11.z)/4;
+      const depthA=alpha*(0.4+0.6*clamp((avgZ+sc)/(sc*2),0,1));
+      ctx.beginPath();
+      ctx.moveTo(p00.x,p00.y); ctx.lineTo(p01.x,p01.y);
+      ctx.lineTo(p11.x,p11.y); ctx.lineTo(p10.x,p10.y);
+      ctx.closePath();
+      ctx.fillStyle=tone+depthA+')'; ctx.fill();
+    }
+  }
+}
+
+function drawCylinder(cx,cy,sc,rX,rY,alpha,params,rel,ne){
+  const rad=sc*(params.inflate||1)*0.4;
+  const h=sc*(params.inflate||1)*0.7;
+  const tone=getTone(params);
+  const segs=Math.max(6,12-Math.floor((params.erode||0)*6));
+  const shX=params.shearX||0;
+
+  const topPts=[], botPts=[];
+  for(let i=0;i<segs;i++){
+    const a=(i/segs)*TAU;
+    const x=rad*Math.cos(a)+shX*h*0.3;
+    const z=rad*Math.sin(a);
+    topPts.push(project3D(x, h/2,z,rX,rY,1,cx,cy));
+    botPts.push(project3D(x,-h/2,z,rX,rY,1,cx,cy));
+  }
+
+  // Side faces
+  for(let i=0;i<segs;i++){
+    const ni=(i+1)%segs;
+    const avgZ=(topPts[i].z+topPts[ni].z+botPts[i].z+botPts[ni].z)/4;
+    const da=alpha*(0.4+0.6*clamp((avgZ+sc)/(sc*2),0,1));
+    ctx.beginPath();
+    ctx.moveTo(topPts[i].x,topPts[i].y); ctx.lineTo(topPts[ni].x,topPts[ni].y);
+    ctx.lineTo(botPts[ni].x,botPts[ni].y); ctx.lineTo(botPts[i].x,botPts[i].y);
+    ctx.closePath();
+    ctx.fillStyle=tone+da+')'; ctx.fill();
+    ctx.strokeStyle=tone+(da*0.4)+')'; ctx.lineWidth=0.5; ctx.stroke();
+  }
+  // Caps
+  [topPts,botPts].forEach(ring=>{
+    ctx.beginPath();
+    ring.forEach((p,i)=>{if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);});
+    ctx.closePath();
+    ctx.fillStyle=tone+(alpha*0.5)+')'; ctx.fill();
+  });
+}
+
+function drawCone(cx,cy,sc,rX,rY,alpha,params,rel,ne){
+  const rad=sc*(params.inflate||1)*0.45;
+  const h=sc*(params.inflate||1)*0.85;
+  const tone=getTone(params);
+  const segs=Math.max(5,10-Math.floor((params.erode||0)*5));
+  const shX=params.shearX||0, shY=params.shearY||0;
+  const apex=project3D(shX*h*0.4,h/2,shY*h*0.2,rX,rY,1,cx,cy);
+  const base=[];
+  for(let i=0;i<segs;i++){
+    const a=(i/segs)*TAU;
+    base.push(project3D(rad*Math.cos(a),-h/2,rad*Math.sin(a),rX,rY,1,cx,cy));
+  }
+  // Faces
+  for(let i=0;i<segs;i++){
+    const ni=(i+1)%segs;
+    const avgZ=(apex.z+base[i].z+base[ni].z)/3;
+    const da=alpha*(0.4+0.6*clamp((avgZ+sc)/(sc*2),0,1));
+    const pts=params.truncate>0?[
+      {x:lerp(apex.x,base[i].x,params.truncate),y:lerp(apex.y,base[i].y,params.truncate)},
+      {x:lerp(apex.x,base[ni].x,params.truncate),y:lerp(apex.y,base[ni].y,params.truncate)},
+      base[ni],base[i]
+    ]:[apex,base[i],base[ni]];
+    ctx.beginPath();
+    pts.forEach((p,i)=>{if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);});
+    ctx.closePath();
+    ctx.fillStyle=tone+da+')'; ctx.fill();
+    ctx.strokeStyle=tone+(da*0.4)+')'; ctx.lineWidth=0.5; ctx.stroke();
+    if(params.stellate){
+      const fc={x:pts.reduce((s,p)=>s+p.x,0)/pts.length,y:pts.reduce((s,p)=>s+p.y,0)/pts.length};
+      const sp={x:fc.x+(fc.x-cx)*params.stellate,y:fc.y+(fc.y-cy)*params.stellate};
+      ctx.beginPath(); ctx.moveTo(base[i].x,base[i].y); ctx.lineTo(sp.x,sp.y); ctx.lineTo(base[ni].x,base[ni].y);
+      ctx.closePath(); ctx.fillStyle=tone+(da*0.4)+')'; ctx.fill();
+    }
+  }
+  // Base
+  ctx.beginPath();
+  base.forEach((p,i)=>{if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);});
+  ctx.closePath(); ctx.fillStyle=tone+(alpha*0.4)+')'; ctx.fill();
+}
+
+function drawOcta(cx,cy,sc,rX,rY,alpha,params,rel,ne){
+  const s=sc*(params.inflate||1)*0.55;
+  const tone=getTone(params);
+  const v=[
+    [0,s,0],[0,-s,0],[s,0,0],[-s,0,0],[0,0,s],[0,0,-s]
+  ].map(([x,y,z])=>project3D(x+(params.shearX||0)*z*0.3,y,z,rX,rY,1,cx,cy));
+  const faces=[[0,2,4],[0,4,3],[0,3,5],[0,5,2],[1,2,4],[1,4,3],[1,3,5],[1,5,2]];
+  faces.map(f=>({f,z:f.reduce((s,i)=>s+v[i].z,0)/3}))
+    .sort((a,b)=>a.z-b.z)
+    .forEach(({f})=>{
+      const pts=params.truncate>0?truncateFace(f.map(i=>v[i]),params.truncate):f.map(i=>v[i]);
+      ctx.beginPath();
+      pts.forEach((p,i)=>{if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);});
+      ctx.closePath();
+      ctx.fillStyle=tone+alpha+')'; ctx.fill();
+      ctx.strokeStyle=tone+(alpha*0.6)+')'; ctx.lineWidth=0.6; ctx.stroke();
+      if(params.stellate){
+        const fc={x:pts.reduce((s,p)=>s+p.x,0)/pts.length,y:pts.reduce((s,p)=>s+p.y,0)/pts.length};
+        const sp={x:fc.x+(fc.x-cx)*params.stellate*0.9,y:fc.y+(fc.y-cy)*params.stellate*0.9};
+        pts.forEach((p,i)=>{
+          const np=pts[(i+1)%pts.length];
+          ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(sp.x,sp.y); ctx.lineTo(np.x,np.y);
+          ctx.closePath(); ctx.fillStyle=tone+(alpha*0.4)+')'; ctx.fill();
+        });
+      }
+    });
+}
+
+function drawSaddle(cx,cy,sc,rX,rY,alpha,params,rel,ne){
+  const s=sc*(params.inflate||1)*0.5;
+  const tone=getTone(params);
+  const grid=params.subdivide?params.subdivide*3+4:6;
+  const erode=params.erode||0;
+  const shX=params.shearX||0;
+
+  // z = x² - y²  (hyperbolic paraboloid)
+  const pts=[];
+  for(let i=0;i<=grid;i++){
+    pts.push([]);
+    for(let j=0;j<=grid;j++){
+      const u=(i/grid)*2-1, v=(j/grid)*2-1;
+      const x=u*s, y=v*s;
+      const z=(u*u-v*v)*s*0.5;
+      pts[i].push(project3D(x+shX*z*0.3,y,z,rX,rY,1,cx,cy));
+    }
+  }
+
+  for(let i=0;i<grid;i++){
+    for(let j=0;j<grid;j++){
+      if(erode>0.3 && Math.random()<erode*0.6) continue;
+      const p00=pts[i][j],p01=pts[i][j+1],p10=pts[i+1][j],p11=pts[i+1][j+1];
+      const avgZ=(p00.z+p01.z+p10.z+p11.z)/4;
+      const da=alpha*(0.3+0.7*clamp((avgZ+s)/(s*2),0,1));
+      ctx.beginPath();
+      ctx.moveTo(p00.x,p00.y); ctx.lineTo(p01.x,p01.y);
+      ctx.lineTo(p11.x,p11.y); ctx.lineTo(p10.x,p10.y);
+      ctx.closePath();
+      ctx.fillStyle=tone+da+')'; ctx.fill();
+      ctx.strokeStyle=tone+(da*0.3)+')'; ctx.lineWidth=0.4; ctx.stroke();
+    }
+  }
+}
+
+// ── DISPATCH ──────────────────────────────────────────────────
+const drawFns = {
+  sphere:drawSphere, cube:drawCube, tetra:drawTetra,
+  torus:drawTorus, cylinder:drawCylinder, cone:drawCone,
+  octa:drawOcta, saddle:drawSaddle
+};
+
+function spawnForm(overridePrim) {
+  const activePrims = Object.keys(prims).filter(k=>prims[k]);
+  if(!activePrims.length) return;
+
+  // Placement — no gravity bias, pure stochastic with canvas bounds
+  let cx = r(40, W-40);
+  let cy = r(40, H-40);
+  let sc = r(18, 68);
+
+  // Phase modulates scale and primitive likelihood
+  if(phase==='nascent') sc *= r(0.5,0.85);
+  if(phase==='dense')   sc *= r(0.8,1.4);
+
+  // Build xform chain
+  const chain = buildXformChain();
+  let params = {};
+  chain.forEach(x=>{ params = applyXform(params, x); });
+
+  // Apply relations
+  const {cx:rcx, cy:rcy, scale:rsc, relation, nearest} = applyRelation(cx, cy, sc);
+  cx=rcx; cy=rcy; sc=rsc;
+
+  // Select primitive — morph relation blends toward nearest entity type
+  let primType = overridePrim || pick(activePrims);
+  if(relation==='morph' && nearest && Math.random()<0.55) primType=nearest.type;
+
+  // Rotation — stochastic tumble
+  const rotX = r(0, Math.PI*2);
+  const rotY = r(0, Math.PI*2);
+  const alpha = getBaseAlpha(phase);
+
+  ctx.save();
+  drawFns[primType](cx,cy,sc,rotX,rotY,alpha,params,relation,nearest);
+  ctx.restore();
+
+  // Register entity
+  activeEntities.push({cx,cy,scale:sc,type:primType});
+  if(activeEntities.length>60) activeEntities.shift(); // rolling window
+  formCount++;
+}
+
+function smear(){
+  if(Math.random()>0.4) return;
+  const sx=ri(0,W-50),sy=ri(0,H-60),sw=ri(15,55),sh=ri(15,60);
+  try{
+    const d=ctx.getImageData(sx,sy,sw,sh);
+    ctx.save(); ctx.globalAlpha=r(0.05,0.16);
+    ctx.putImageData(d,sx+ri(-10,10),sy+ri(-8,16));
+    ctx.restore();
+  }catch(e){}
+}
+
+function paintLayer(){
+  layerCount++;
+
+  if(layerCount<=3)       phase='nascent';
+  else if(layerCount<=12) phase='forming';
+  else if(layerCount<=24) phase='dense';
+  else                    phase='resolving';
+
+  document.getElementById('s-layer').textContent=layerCount;
+  document.getElementById('s-phase').textContent=phase;
+
+  const density = phase==='nascent'?ri(5,12):
+                  phase==='forming'?ri(12,25):
+                  phase==='dense'?ri(20,40):
+                  ri(8,18);
+
+  for(let i=0;i<density;i++) spawnForm();
+
+  smear();
+
+  // Occasional thin overall glaze — keeps it unified
+  if(Math.random()<0.12){
+    ctx.fillStyle=`rgba(${ri(8,30)},${ri(8,28)},${ri(5,22)},0.018)`;
+    ctx.fillRect(0,0,W,H);
+  }
+
+  document.getElementById('s-forms').textContent=formCount;
+}
+
+function initCanvas(){
+  ctx.fillStyle=`rgb(${ri(8,14)},${ri(8,13)},${ri(6,11)})`;
+  ctx.fillRect(0,0,W,H);
+  // Very faint ground texture
+  for(let i=0;i<500;i++){
+    ctx.fillStyle=`rgba(${ri(20,40)},${ri(18,36)},${ri(14,28)},${r(0.03,0.12)})`;
+    ctx.fillRect(r(0,W),r(0,H),r(0.5,3),r(0.5,3));
+  }
+}
+
+function reset(){
+  cancelAnimationFrame(animId);
+  layerCount=0; formCount=0; phase='nascent';
+  activeEntities=[];
+  document.getElementById('s-layer').textContent='0';
+  document.getElementById('s-forms').textContent='0';
+  document.getElementById('s-phase').textContent='—';
+  initCanvas();
+  running=true;
+  document.getElementById('btn-play').textContent='Pause';
+  document.getElementById('btn-play').classList.add('on');
+  lastTime=0;
+  requestAnimationFrame(loop);
+}
+
+function loop(ts){
+  if(!running) return;
+  animId=requestAnimationFrame(loop);
+  const interval=Math.max(30,380-(speedVal*34));
+  if(ts-lastTime<interval) return;
+  lastTime=ts;
+  if(layerCount<40){
+    paintLayer();
+  } else {
+    document.getElementById('s-phase').textContent='complete';
+    running=false;
+    document.getElementById('btn-play').textContent='Resume';
+    document.getElementById('btn-play').classList.remove('on');
+  }
+}
+
+// ── UI EVENTS ─────────────────────────────────────────────────
+document.querySelectorAll('.prim-btn').forEach(b=>{
+  b.addEventListener('click',function(){
+    const k=this.dataset.p;
+    const on=Object.keys(prims).filter(k=>prims[k]);
+    if(on.length===1&&prims[k]) return;
+    prims[k]=!prims[k];
+    this.classList.toggle('on',prims[k]);
+  });
+});
+
+document.querySelectorAll('.xform-btn').forEach(b=>{
+  b.addEventListener('click',function(){
+    xforms[this.dataset.x]=!xforms[this.dataset.x];
+    this.classList.toggle('on',xforms[this.dataset.x]);
+  });
+});
+
+document.querySelectorAll('.rel-btn').forEach(b=>{
+  b.addEventListener('click',function(){
+    rels[this.dataset.r]=!rels[this.dataset.r];
+    this.classList.toggle('on',rels[this.dataset.r]);
+  });
+});
+
+document.getElementById('btn-play').addEventListener('click',function(){
+  running=!running;
+  if(running){
+    this.textContent='Pause'; this.classList.add('on');
+    requestAnimationFrame(loop);
+  } else {
+    this.textContent='Resume'; this.classList.remove('on');
+    cancelAnimationFrame(animId);
+  }
+});
+
+document.getElementById('btn-reset').addEventListener('click', reset);
+document.getElementById('speed').addEventListener('input',function(){ speedVal=parseInt(this.value); });
+
+// Start
+initCanvas();
+requestAnimationFrame(loop);
+</script>
+
+</body>
+</html>
